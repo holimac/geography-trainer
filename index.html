@@ -52,6 +52,14 @@ button {
 <h1>Geography Memory Trainer</h1>
 <p>Learn Countries, Capitals and Flags</p>
 
+<label for="continentFilter">Choose a continent:</label>
+
+<select id="continentFilter" onchange="filterCountries()">
+    <option value="All">All Continents</option>
+</select>
+
+<p id="countryCount"></p>
+
 <div class="card" onclick="flipCard()">
     <div id="flag" class="flag">🇲🇾</div>
     <h2 id="country">Malaysia</h2>
@@ -64,49 +72,85 @@ button {
 <button onclick="nextCard()">Next Country</button>
 
 <script>
-const countries = [
-    {
-        name: "Malaysia",
-        capital: "Kuala Lumpur",
-        flag: "🇲🇾"
-    },
-    {
-        name: "Japan",
-        capital: "Tokyo",
-        flag: "🇯🇵"
-    },
-    {
-        name: "France",
-        capital: "Paris",
-        flag: "🇫🇷"
-    },
-    {
-        name: "Australia",
-        capital: "Canberra",
-        flag: "🇦🇺"
-    },
-    {
-        name: "Brazil",
-        capital: "Brasília",
-        flag: "🇧🇷"
+let countries = [];
+
+const COUNTRY_API =
+  "https://restcountries.com/v3.1/all" +
+  "?fields=name,capital,flag,continents,unMember,cca2";
+
+async function loadCountries() {
+    try {
+        const response = await fetch(COUNTRY_API);
+
+        if (!response.ok) {
+            throw new Error("Country data unavailable");
+        }
+
+        const data = await response.json();
+
+        countries = data
+            .filter(c =>
+                c.unMember === true ||
+                c.cca2 === "VA" ||
+                c.cca2 === "PS"
+            )
+            .map(c => ({
+                name: c.name.common,
+                capital: c.capital?.[0] || "No official capital",
+                flag: c.flag || "",
+                continent: c.continents?.[0] || "Other"
+            }))
+            .sort((a, b) => a.name.localeCompare(b.name));
+
+        populateContinents();
+        filterCountries();
+
+    } catch (error) {
+        document.getElementById("country").innerText =
+            "Unable to load countries. Check your connection.";
     }
-];
+}
 
 let currentIndex = 0;
 let flipped = false;
+let filteredCountries = [];
 
-function flipCard() {
-    flipped = !flipped;
+function populateContinents() {
+    const select = document.getElementById("continentFilter");
 
-    document.getElementById("capital").style.display =
-        flipped ? "block" : "none";
+    const continents = [
+        ...new Set(countries.map(c => c.continent))
+    ].sort();
+
+    continents.forEach(continent => {
+        const option = document.createElement("option");
+        option.value = continent;
+        option.textContent = continent;
+        select.appendChild(option);
+    });
 }
 
-function nextCard() {
-    currentIndex =
-        (currentIndex + 1) % countries.length;
+function filterCountries() {
+    const selected =
+        document.getElementById("continentFilter").value;
 
-    const country = countries[currentIndex];
+    filteredCountries = countries.filter(c =>
+        selected === "All" || c.continent === selected
+    );
+
+    currentIndex = 0;
+    flipped = false;
+
+    document.getElementById("countryCount").innerText =
+        filteredCountries.length + " countries";
+
+    showCountry();
+}
+
+function showCountry() {
+    if (!filteredCountries.length) return;
+
+    const country = filteredCountries[currentIndex];
 
     document.getElementById("country").innerText =
         country.name;
@@ -117,11 +161,26 @@ function nextCard() {
     document.getElementById("capital").innerText =
         "Capital: " + country.capital;
 
-    flipped = false;
-
     document.getElementById("capital").style.display =
-        "none";
+        flipped ? "block" : "none";
 }
+
+function flipCard() {
+    flipped = !flipped;
+    showCountry();
+}
+
+function nextCard() {
+    if (!filteredCountries.length) return;
+
+    currentIndex =
+        (currentIndex + 1) % filteredCountries.length;
+
+    flipped = false;
+    showCountry();
+}
+
+loadCountries();
 </script>
 
 </body>
