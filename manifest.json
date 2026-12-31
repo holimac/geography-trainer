@@ -1,0 +1,22 @@
+{
+  "name": "Geography Memory Trainer",
+  "short_name": "Geography",
+  "description": "Learn 195 countries, capitals and flags",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1527",
+  "theme_color": "#17243b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
