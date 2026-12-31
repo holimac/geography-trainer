@@ -6,16 +6,123 @@
       content="width=device-width, initial-scale=1">
 
 <title>Geography Memory Trainer</title>
+
+<style>
+body {
+    background: #152238;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+}
+
+h1 {
+    color: #ffffff;
+}
+
+.card {
+    background: #243b55;
+    border-radius: 20px;
+    padding: 50px 20px;
+    margin: 30px auto;
+    max-width: 500px;
+    min-height: 200px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    cursor: pointer;
+}
+
+.flag {
+    font-size: 100px;
+}
+
+button {
+    background: #0078d4;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 5px;
+}
+</style>
 </head>
 
-<body style="background:#152238;
-             color:white;
-             text-align:center;
-             font-family:Arial">
+<body>
 
 <h1>Geography Memory Trainer</h1>
+<p>Learn Countries, Capitals and Flags</p>
 
-<p>My geography training app is working!</p>
+<div class="card" onclick="flipCard()">
+    <div id="flag" class="flag">🇲🇾</div>
+    <h2 id="country">Malaysia</h2>
+    <p id="capital" style="display:none;">
+        Capital: Kuala Lumpur
+    </p>
+</div>
+
+<button onclick="flipCard()">Flip Card</button>
+<button onclick="nextCard()">Next Country</button>
+
+<script>
+const countries = [
+    {
+        name: "Malaysia",
+        capital: "Kuala Lumpur",
+        flag: "🇲🇾"
+    },
+    {
+        name: "Japan",
+        capital: "Tokyo",
+        flag: "🇯🇵"
+    },
+    {
+        name: "France",
+        capital: "Paris",
+        flag: "🇫🇷"
+    },
+    {
+        name: "Australia",
+        capital: "Canberra",
+        flag: "🇦🇺"
+    },
+    {
+        name: "Brazil",
+        capital: "Brasília",
+        flag: "🇧🇷"
+    }
+];
+
+let currentIndex = 0;
+let flipped = false;
+
+function flipCard() {
+    flipped = !flipped;
+
+    document.getElementById("capital").style.display =
+        flipped ? "block" : "none";
+}
+
+function nextCard() {
+    currentIndex =
+        (currentIndex + 1) % countries.length;
+
+    const country = countries[currentIndex];
+
+    document.getElementById("country").innerText =
+        country.name;
+
+    document.getElementById("flag").innerText =
+        country.flag;
+
+    document.getElementById("capital").innerText =
+        "Capital: " + country.capital;
+
+    flipped = false;
+
+    document.getElementById("capital").style.display =
+        "none";
+}
+</script>
 
 </body>
 </html>
